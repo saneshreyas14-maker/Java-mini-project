@@ -24,12 +24,20 @@ public class BankService {
     }
 
     @Transactional
-    public void createAccount(int accId, int custId, double balance) {
+    public void createAccount(int accId, int custId, double balance, String password) {
         if (accountRepo.existsById(accId)) {
             throw new IllegalArgumentException("Account with ID " + accId + " already exists.");
         }
-        Account account = new Account(accId, custId, balance);
+        Account account = new Account(accId, custId, balance, password);
         accountRepo.save(account);
+    }
+
+    public Account login(int accId, String password) {
+        Account acc = accountRepo.findById(accId).orElse(null);
+        if (acc != null && password.equals(acc.getPassword())) {
+            return acc;
+        }
+        throw new IllegalArgumentException("Invalid Account ID or Password!");
     }
 
     @Transactional
